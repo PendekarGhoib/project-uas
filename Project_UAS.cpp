@@ -11,19 +11,22 @@ using namespace std;
 // 1. STRUCT DAN ENUM
 // ==========================================
 
-struct Deadline {
+struct Deadline
+{
     int hari;
     int bulan;
     int tahun;
 };
 
-enum Status {
+enum Status
+{
     BELUM_DIKERJAKAN,
     SEDANG_DIKERJAKAN,
     SELESAI
 };
 
-struct Tugas {
+struct Tugas
+{
     string mataKuliah;
     string nama;
     Deadline batasWaktu;
@@ -33,8 +36,7 @@ struct Tugas {
 vector<Tugas> daftarTugas;
 
 const string NAMA_FILE = "tugas.txt";
-const int BATAS_REMINDER = 2;  // reminder muncul jika sisa hari <= 2
-
+const int BATAS_REMINDER = 2; // reminder muncul jika sisa hari <= 2
 
 // ==========================================
 // 2. PENYIMPANAN FILE (fstream)
@@ -42,15 +44,18 @@ const int BATAS_REMINDER = 2;  // reminder muncul jika sisa hari <= 2
 // Format tiap baris di tugas.txt:
 // mataKuliah|namaTugas|hari|bulan|tahun|status
 
-void simpanData() {
-    ofstream file(NAMA_FILE);   // menimpa isi file lama dengan data terbaru
+void simpanData()
+{
+    ofstream file(NAMA_FILE); // menimpa isi file lama dengan data terbaru
 
-    if (!file.is_open()) {
+    if (!file.is_open())
+    {
         cout << "Peringatan: gagal menyimpan ke " << NAMA_FILE << "!\n";
         return;
     }
 
-    for (size_t i = 0; i < daftarTugas.size(); i++) {
+    for (size_t i = 0; i < daftarTugas.size(); i++)
+    {
         file << daftarTugas[i].mataKuliah << "|"
              << daftarTugas[i].nama << "|"
              << daftarTugas[i].batasWaktu.hari << "|"
@@ -60,33 +65,39 @@ void simpanData() {
     }
 }
 
-void muatData() {
+void muatData()
+{
     ifstream file(NAMA_FILE);
 
     // Kalau file belum ada (pertama kali dijalankan), lewati saja
-    if (!file.is_open()) {
+    if (!file.is_open())
+    {
         return;
     }
 
     string baris;
 
-    while (getline(file, baris)) {
+    while (getline(file, baris))
+    {
 
         // Pecah baris berdasarkan tanda '|'
         vector<string> bagian;
         stringstream ss(baris);
         string potongan;
 
-        while (getline(ss, potongan, '|')) {
+        while (getline(ss, potongan, '|'))
+        {
             bagian.push_back(potongan);
         }
 
         // Baris yang rusak dilewati
-        if (bagian.size() != 6) {
+        if (bagian.size() != 6)
+        {
             continue;
         }
 
-        try {
+        try
+        {
             Tugas t;
             t.mataKuliah = bagian[0];
             t.nama = bagian[1];
@@ -95,61 +106,74 @@ void muatData() {
             t.batasWaktu.tahun = stoi(bagian[4]);
 
             int s = stoi(bagian[5]);
-            if (s < 0 || s > 2) {
+            if (s < 0 || s > 2)
+            {
                 continue;
             }
             t.status = (Status)s;
 
             daftarTugas.push_back(t);
-        } catch (...) {
+        }
+        catch (...)
+        {
             // baris rusak, lewati
         }
     }
 }
 
-
 // ==========================================
 // 3. FUNCTION INPUT
 // ==========================================
 
-int inputAngka(string pesan) {
+int inputAngka(string pesan)
+{
     int angka;
     string input;
 
-    while (true) {
+    while (true)
+    {
         cout << pesan;
         getline(cin, input);
 
-        try {
+        try
+        {
             size_t posisi;
             angka = stoi(input, &posisi);
 
-            if (posisi == input.length()) {
+            if (posisi == input.length())
+            {
                 return angka;
             }
-        } catch (...) {
+        }
+        catch (...)
+        {
         }
 
         cout << "Input harus berupa angka!\n";
     }
 }
 
-string inputTeks(string pesan) {
+string inputTeks(string pesan)
+{
     string teks;
 
-    do {
+    do
+    {
         cout << pesan;
         getline(cin, teks);
 
         // Tanda '|' dipakai sebagai pemisah di file,
         // jadi diganti agar data tidak rusak
-        for (size_t i = 0; i < teks.size(); i++) {
-            if (teks[i] == '|') {
+        for (size_t i = 0; i < teks.size(); i++)
+        {
+            if (teks[i] == '|')
+            {
                 teks[i] = '/';
             }
         }
 
-        if (teks.empty()) {
+        if (teks.empty())
+        {
             cout << "Input tidak boleh kosong!\n";
         }
 
@@ -158,30 +182,32 @@ string inputTeks(string pesan) {
     return teks;
 }
 
-
 // ==========================================
 // 4. PERHITUNGAN DAN VALIDASI TANGGAL
 // ==========================================
 
-bool tahunKabisat(int tahun) {
+bool tahunKabisat(int tahun)
+{
     return (tahun % 400 == 0 ||
-           (tahun % 4 == 0 && tahun % 100 != 0));
+            (tahun % 4 == 0 && tahun % 100 != 0));
 }
 
-int jumlahHariBulan(int bulan, int tahun) {
+int jumlahHariBulan(int bulan, int tahun)
+{
     int jumlah[] = {
         31, 28, 31, 30, 31, 30,
-        31, 31, 30, 31, 30, 31
-    };
+        31, 31, 30, 31, 30, 31};
 
-    if (bulan == 2 && tahunKabisat(tahun)) {
+    if (bulan == 2 && tahunKabisat(tahun))
+    {
         return 29;
     }
 
     return jumlah[bulan - 1];
 }
 
-bool validasiTanggal(Deadline tanggal) {
+bool validasiTanggal(Deadline tanggal)
+{
 
     if (tanggal.tahun < 1 || tanggal.tahun > 9999)
         return false;
@@ -191,23 +217,27 @@ bool validasiTanggal(Deadline tanggal) {
 
     if (tanggal.hari < 1 ||
         tanggal.hari > jumlahHariBulan(
-            tanggal.bulan, tanggal.tahun))
+                           tanggal.bulan, tanggal.tahun))
         return false;
 
     return true;
 }
 
-Deadline inputTanggal(string judul) {
+Deadline inputTanggal(string judul)
+{
     Deadline tanggal;
 
-    while (true) {
-        cout << "\n" << judul << endl;
+    while (true)
+    {
+        cout << "\n"
+             << judul << endl;
 
         tanggal.hari = inputAngka("Hari  : ");
         tanggal.bulan = inputAngka("Bulan : ");
         tanggal.tahun = inputAngka("Tahun : ");
 
-        if (validasiTanggal(tanggal)) {
+        if (validasiTanggal(tanggal))
+        {
             return tanggal;
         }
 
@@ -216,9 +246,10 @@ Deadline inputTanggal(string judul) {
 }
 
 // Tanggal hari ini dari jam komputer
-Deadline tanggalSistem() {
+Deadline tanggalSistem()
+{
     time_t sekarang = time(nullptr);
-    tm* waktu = localtime(&sekarang);
+    tm *waktu = localtime(&sekarang);
 
     Deadline hasil;
     hasil.hari = waktu->tm_mday;
@@ -227,16 +258,15 @@ Deadline tanggalSistem() {
     return hasil;
 }
 
-long long hitungHariTotal(Deadline tanggal) {
+long long hitungHariTotal(Deadline tanggal)
+{
 
     long long tahun = tanggal.tahun - 1;
 
-    long long total = tahun * 365
-                    + tahun / 4
-                    - tahun / 100
-                    + tahun / 400;
+    long long total = tahun * 365 + tahun / 4 - tahun / 100 + tahun / 400;
 
-    for (int i = 1; i < tanggal.bulan; i++) {
+    for (int i = 1; i < tanggal.bulan; i++)
+    {
         total += jumlahHariBulan(i, tanggal.tahun);
     }
 
@@ -245,11 +275,13 @@ long long hitungHariTotal(Deadline tanggal) {
     return total;
 }
 
-long long selisihHari(Deadline tanggal1, Deadline tanggal2) {
+long long selisihHari(Deadline tanggal1, Deadline tanggal2)
+{
     return hitungHariTotal(tanggal1) - hitungHariTotal(tanggal2);
 }
 
-void tampilkanTanggal(Deadline tanggal) {
+void tampilkanTanggal(Deadline tanggal)
+{
     cout << setfill('0')
          << setw(2) << tanggal.hari << "/"
          << setw(2) << tanggal.bulan << "/"
@@ -257,35 +289,36 @@ void tampilkanTanggal(Deadline tanggal) {
          << setfill(' ');
 }
 
-
 // ==========================================
 // 5. STATUS TUGAS
 // ==========================================
 
-string namaStatus(Status status) {
+string namaStatus(Status status)
+{
 
-    switch (status) {
+    switch (status)
+    {
 
-        case BELUM_DIKERJAKAN:
-            return "Belum Dikerjakan";
+    case BELUM_DIKERJAKAN:
+        return "Belum Dikerjakan";
 
-        case SEDANG_DIKERJAKAN:
-            return "Sedang Dikerjakan";
+    case SEDANG_DIKERJAKAN:
+        return "Sedang Dikerjakan";
 
-        case SELESAI:
-            return "Selesai";
+    case SELESAI:
+        return "Selesai";
 
-        default:
-            return "Tidak Diketahui";
+    default:
+        return "Tidak Diketahui";
     }
 }
-
 
 // ==========================================
 // 6. MENAMBAH TUGAS
 // ==========================================
 
-void tambahTugas() {
+void tambahTugas()
+{
 
     Tugas tugasBaru;
 
@@ -298,26 +331,28 @@ void tambahTugas() {
 
     daftarTugas.push_back(tugasBaru);
 
-    simpanData();   // <-- simpan ke file
+    simpanData(); // <-- simpan ke file
 
     cout << "\nTugas berhasil ditambahkan!\n";
 }
-
 
 // ==========================================
 // 7. MENAMPILKAN DAFTAR TUGAS
 // ==========================================
 
-void tampilkanTugas() {
+void tampilkanTugas()
+{
 
     cout << "\n========== DAFTAR SEMUA TUGAS ==========\n";
 
-    if (daftarTugas.empty()) {
+    if (daftarTugas.empty())
+    {
         cout << "Belum ada tugas yang dicatat.\n";
         return;
     }
 
-    for (size_t i = 0; i < daftarTugas.size(); i++) {
+    for (size_t i = 0; i < daftarTugas.size(); i++)
+    {
 
         cout << "\nTugas ke-" << i + 1 << endl;
 
@@ -334,21 +369,24 @@ void tampilkanTugas() {
     }
 }
 
-
 // ==========================================
 // 8. BUBBLE SORT DEADLINE
 // ==========================================
 
-void urutkanDeadline() {
+void urutkanDeadline()
+{
 
-    for (size_t i = 0; i + 1 < daftarTugas.size(); i++) {
+    for (size_t i = 0; i + 1 < daftarTugas.size(); i++)
+    {
 
-        for (size_t j = 0; j + 1 < daftarTugas.size() - i; j++) {
+        for (size_t j = 0; j + 1 < daftarTugas.size() - i; j++)
+        {
 
             long long tanggal1 = hitungHariTotal(daftarTugas[j].batasWaktu);
             long long tanggal2 = hitungHariTotal(daftarTugas[j + 1].batasWaktu);
 
-            if (tanggal1 > tanggal2) {
+            if (tanggal1 > tanggal2)
+            {
                 Tugas sementara = daftarTugas[j];
                 daftarTugas[j] = daftarTugas[j + 1];
                 daftarTugas[j + 1] = sementara;
@@ -357,9 +395,11 @@ void urutkanDeadline() {
     }
 }
 
-void tampilkanPrioritas(Deadline hariIni) {
+void tampilkanPrioritas(Deadline hariIni)
+{
 
-    if (daftarTugas.empty()) {
+    if (daftarTugas.empty())
+    {
         cout << "\nBelum ada tugas yang dicatat!\n";
         return;
     }
@@ -370,9 +410,11 @@ void tampilkanPrioritas(Deadline hariIni) {
 
     bool adaTugasAktif = false;
 
-    for (size_t i = 0; i < daftarTugas.size(); i++) {
+    for (size_t i = 0; i < daftarTugas.size(); i++)
+    {
 
-        if (daftarTugas[i].status == SELESAI) {
+        if (daftarTugas[i].status == SELESAI)
+        {
             continue;
         }
 
@@ -380,28 +422,34 @@ void tampilkanPrioritas(Deadline hariIni) {
 
         long long sisaHari = selisihHari(daftarTugas[i].batasWaktu, hariIni);
 
-        cout << "\n" << daftarTugas[i].nama << endl;
+        cout << "\n"
+             << daftarTugas[i].nama << endl;
         cout << "Mata Kuliah : " << daftarTugas[i].mataKuliah << endl;
 
         cout << "Deadline    : ";
         tampilkanTanggal(daftarTugas[i].batasWaktu);
         cout << endl;
 
-        if (sisaHari < 0) {
+        if (sisaHari < 0)
+        {
             cout << "Prioritas   : OVERDUE (Terlambat)\n";
         }
-        else if (sisaHari == 0) {
+        else if (sisaHari == 0)
+        {
             cout << "Prioritas   : CRITICAL (Hari Ini!)\n";
         }
-        else if (sisaHari <= 2) {
+        else if (sisaHari <= 2)
+        {
             cout << "Prioritas   : URGENT\n";
             cout << "Sisa waktu  : " << sisaHari << " hari\n";
         }
-        else if (sisaHari <= 5) {
+        else if (sisaHari <= 5)
+        {
             cout << "Prioritas   : MEDIUM\n";
             cout << "Sisa waktu  : " << sisaHari << " hari\n";
         }
-        else {
+        else
+        {
             cout << "Prioritas   : UPCOMING\n";
             cout << "Sisa waktu  : " << sisaHari << " hari\n";
         }
@@ -409,22 +457,25 @@ void tampilkanPrioritas(Deadline hariIni) {
         cout << "--------------------------------------\n";
     }
 
-    if (!adaTugasAktif) {
+    if (!adaTugasAktif)
+    {
         cout << "Semua tugas sudah selesai!\n";
     }
 }
-
 
 // ==========================================
 // 9. DEADLINE REMINDER
 // ==========================================
 
-int hitungMendesak(Deadline hariIni) {
+int hitungMendesak(Deadline hariIni)
+{
     int jumlah = 0;
 
-    for (size_t i = 0; i < daftarTugas.size(); i++) {
+    for (size_t i = 0; i < daftarTugas.size(); i++)
+    {
         if (daftarTugas[i].status != SELESAI &&
-            selisihHari(daftarTugas[i].batasWaktu, hariIni) <= BATAS_REMINDER) {
+            selisihHari(daftarTugas[i].batasWaktu, hariIni) <= BATAS_REMINDER)
+        {
             jumlah++;
         }
     }
@@ -434,61 +485,72 @@ int hitungMendesak(Deadline hariIni) {
 
 // diAwal = true  -> dipakai saat program dibuka: diam saja jika tidak ada yang mendesak
 // diAwal = false -> dipakai dari menu: selalu menampilkan hasil
-void deadlineReminder(Deadline hariIni, bool diAwal = false) {
+void deadlineReminder(Deadline hariIni, bool diAwal = false)
+{
 
     int mendesak = hitungMendesak(hariIni);
 
-    if (diAwal && mendesak == 0) {
+    if (diAwal && mendesak == 0)
+    {
         return;
     }
 
     cout << "\n========== DEADLINE REMINDER ==========\n";
 
-    if (daftarTugas.empty()) {
+    if (daftarTugas.empty())
+    {
         cout << "Belum ada tugas yang dicatat.\n";
         return;
     }
 
-    if (mendesak == 0) {
+    if (mendesak == 0)
+    {
         cout << "Tidak ada deadline yang mendesak.\n";
         return;
     }
 
-    for (size_t i = 0; i < daftarTugas.size(); i++) {
+    for (size_t i = 0; i < daftarTugas.size(); i++)
+    {
 
-        if (daftarTugas[i].status == SELESAI) {
+        if (daftarTugas[i].status == SELESAI)
+        {
             continue;
         }
 
         long long sisaHari = selisihHari(daftarTugas[i].batasWaktu, hariIni);
 
-        if (sisaHari <= BATAS_REMINDER) {
+        if (sisaHari <= BATAS_REMINDER)
+        {
 
             cout << "\nPERINGATAN!\n";
             cout << "Tugas      : " << daftarTugas[i].nama << endl;
             cout << "Mata Kuliah: " << daftarTugas[i].mataKuliah << endl;
 
-            if (sisaHari < 0) {
+            if (sisaHari < 0)
+            {
                 cout << "Status     : SUDAH TERLAMBAT!\n";
             }
-            else if (sisaHari == 0) {
+            else if (sisaHari == 0)
+            {
                 cout << "Status     : DEADLINE HARI INI!\n";
             }
-            else {
+            else
+            {
                 cout << "Status     : DEADLINE " << sisaHari << " HARI LAGI!\n";
             }
         }
     }
 }
 
-
 // ==========================================
 // 10. MENCARI INDEX TUGAS
 // ==========================================
 
-int pilihTugas() {
+int pilihTugas()
+{
 
-    if (daftarTugas.empty()) {
+    if (daftarTugas.empty())
+    {
         cout << "\nBelum ada tugas yang tersedia.\n";
         return -1;
     }
@@ -497,7 +559,8 @@ int pilihTugas() {
 
     int pilihan = inputAngka("\nMasukkan nomor tugas: ");
 
-    if (pilihan < 1 || pilihan > (int)daftarTugas.size()) {
+    if (pilihan < 1 || pilihan > (int)daftarTugas.size())
+    {
         cout << "Nomor tugas tidak valid!\n";
         return -1;
     }
@@ -505,18 +568,19 @@ int pilihTugas() {
     return pilihan - 1;
 }
 
-
 // ==========================================
 // 11. MENGUBAH STATUS TUGAS
 // ==========================================
 
-void ubahStatus() {
+void ubahStatus()
+{
 
     cout << "\n========== UBAH STATUS TUGAS ==========\n";
 
     int index = pilihTugas();
 
-    if (index == -1) {
+    if (index == -1)
+    {
         return;
     }
 
@@ -527,42 +591,44 @@ void ubahStatus() {
 
     int pilihan = inputAngka("Pilih status: ");
 
-    switch (pilihan) {
+    switch (pilihan)
+    {
 
-        case 1:
-            daftarTugas[index].status = BELUM_DIKERJAKAN;
-            break;
+    case 1:
+        daftarTugas[index].status = BELUM_DIKERJAKAN;
+        break;
 
-        case 2:
-            daftarTugas[index].status = SEDANG_DIKERJAKAN;
-            break;
+    case 2:
+        daftarTugas[index].status = SEDANG_DIKERJAKAN;
+        break;
 
-        case 3:
-            daftarTugas[index].status = SELESAI;
-            break;
+    case 3:
+        daftarTugas[index].status = SELESAI;
+        break;
 
-        default:
-            cout << "Pilihan status tidak valid!\n";
-            return;
+    default:
+        cout << "Pilihan status tidak valid!\n";
+        return;
     }
 
-    simpanData();   // <-- simpan ke file
+    simpanData(); // <-- simpan ke file
 
     cout << "Status tugas berhasil diperbarui!\n";
 }
-
 
 // ==========================================
 // 12. EDIT TUGAS
 // ==========================================
 
-void editTugas() {
+void editTugas()
+{
 
     cout << "\n========== EDIT TUGAS ==========\n";
 
     int index = pilihTugas();
 
-    if (index == -1) {
+    if (index == -1)
+    {
         return;
     }
 
@@ -572,23 +638,24 @@ void editTugas() {
     daftarTugas[index].nama = inputTeks("Nama Tugas Baru  : ");
     daftarTugas[index].batasWaktu = inputTanggal("Deadline Baru");
 
-    simpanData();   // <-- simpan ke file
+    simpanData(); // <-- simpan ke file
 
     cout << "\nData tugas berhasil diperbarui!\n";
 }
-
 
 // ==========================================
 // 13. HAPUS TUGAS
 // ==========================================
 
-void hapusTugas() {
+void hapusTugas()
+{
 
     cout << "\n========== HAPUS TUGAS ==========\n";
 
     int index = pilihTugas();
 
-    if (index == -1) {
+    if (index == -1)
+    {
         return;
     }
 
@@ -596,17 +663,17 @@ void hapusTugas() {
 
     daftarTugas.erase(daftarTugas.begin() + index);
 
-    simpanData();   // <-- simpan ke file
+    simpanData(); // <-- simpan ke file
 
     cout << "\nTugas \"" << nama << "\" berhasil dihapus!\n";
 }
-
 
 // ==========================================
 // 14. STATISTIK AKADEMIK
 // ==========================================
 
-void statistikAkademik(Deadline hariIni) {
+void statistikAkademik(Deadline hariIni)
+{
 
     int total = daftarTugas.size();
 
@@ -615,25 +682,28 @@ void statistikAkademik(Deadline hariIni) {
     int belum = 0;
     int terlambat = 0;
 
-    for (size_t i = 0; i < daftarTugas.size(); i++) {
+    for (size_t i = 0; i < daftarTugas.size(); i++)
+    {
 
-        switch (daftarTugas[i].status) {
+        switch (daftarTugas[i].status)
+        {
 
-            case SELESAI:
-                selesai++;
-                break;
+        case SELESAI:
+            selesai++;
+            break;
 
-            case SEDANG_DIKERJAKAN:
-                proses++;
-                break;
+        case SEDANG_DIKERJAKAN:
+            proses++;
+            break;
 
-            case BELUM_DIKERJAKAN:
-                belum++;
-                break;
+        case BELUM_DIKERJAKAN:
+            belum++;
+            break;
         }
 
         if (daftarTugas[i].status != SELESAI &&
-            selisihHari(daftarTugas[i].batasWaktu, hariIni) < 0) {
+            selisihHari(daftarTugas[i].batasWaktu, hariIni) < 0)
+        {
 
             terlambat++;
         }
@@ -641,7 +711,8 @@ void statistikAkademik(Deadline hariIni) {
 
     double persentase = 0;
 
-    if (total > 0) {
+    if (total > 0)
+    {
         persentase = (double)selesai / total * 100;
     }
 
@@ -660,12 +731,12 @@ void statistikAkademik(Deadline hariIni) {
     cout << "========================================\n";
 }
 
-
 // ==========================================
 // 15. MAIN PROGRAM
 // ==========================================
 
-int main() {
+int main()
+{
 
     int menuOption;
 
@@ -683,7 +754,8 @@ int main() {
     // 3) Reminder otomatis muncul di awal
     deadlineReminder(hariIni, true);
 
-    do {
+    do
+    {
 
         cout << "\n============================================\n";
         cout << "  ACADEMIC WORKLOAD MANAGEMENT SYSTEM\n";
@@ -702,61 +774,56 @@ int main() {
         cout << "6. Edit Tugas\n";
         cout << "7. Hapus Tugas\n";
         cout << "8. Statistik Akademik\n";
-        cout << "9. Ubah Tanggal Hari Ini\n";
-        cout << "10. Keluar\n";
+        cout << "0. Keluar\n";
 
-        menuOption = inputAngka("\nPilih Menu (1-10): ");
+        menuOption = inputAngka("\nPilih Menu (1-8, 0 untuk keluar): ");
 
-        switch (menuOption) {
+        switch (menuOption)
+        {
 
-            case 1:
-                tambahTugas();
-                break;
+        case 1:
+            tambahTugas();
+            break;
 
-            case 2:
-                tampilkanTugas();
-                break;
+        case 2:
+            tampilkanTugas();
+            break;
 
-            case 3:
-                deadlineReminder(hariIni);
-                break;
+        case 3:
+            deadlineReminder(hariIni);
+            break;
 
-            case 4:
-                tampilkanPrioritas(hariIni);
-                break;
+        case 4:
+            tampilkanPrioritas(hariIni);
+            break;
 
-            case 5:
-                ubahStatus();
-                break;
+        case 5:
+            ubahStatus();
+            break;
 
-            case 6:
-                editTugas();
-                break;
+        case 6:
+            editTugas();
+            break;
 
-            case 7:
-                hapusTugas();
-                break;
+        case 7:
+            hapusTugas();
+            break;
 
-            case 8:
-                statistikAkademik(hariIni);
-                break;
+        case 8:
+            statistikAkademik(hariIni);
+            break;
 
-            case 9:
-                hariIni = inputTanggal("Ubah Tanggal Hari Ini");
-                cout << "Tanggal berhasil diperbarui!\n";
-                break;
+        case 0:
+            cout << "\nTerima kasih telah menggunakan "
+                 << "Academic Workload Management System!\n";
+            break;
 
-            case 10:
-                cout << "\nTerima kasih telah menggunakan "
-                     << "Academic Workload Management System!\n";
-                break;
-
-            default:
-                cout << "\nPilihan menu tidak valid!\n";
-                break;
+        default:
+            cout << "\nPilihan menu tidak valid!\n";
+            break;
         }
 
-    } while (menuOption != 10);
+    } while (menuOption != 0);
 
     return 0;
 }
